@@ -440,6 +440,25 @@ def _hash_password(pw: str) -> str:
     return hashlib.sha256(pw.encode()).hexdigest()
 
 
+def ensure_admin_auth_from_env() -> None:
+    if load_admin_auth():
+        return
+
+    username = os.environ.get("FROST_ADMIN_USERNAME", "").strip()
+    email = os.environ.get("FROST_ADMIN_EMAIL", "").strip()
+    password = os.environ.get("FROST_ADMIN_PASSWORD", "")
+
+    if username and email and password:
+        save_admin_auth({
+            "username": username,
+            "email": email,
+            "password": _hash_password(password)
+        })
+        print("[ADMIN] Admin credentials configured from environment.")
+    else:
+        print("[ADMIN] Admin credentials are not configured yet.")
+
+
 def _make_session_token() -> str:
     return secrets.token_urlsafe(32)
 
@@ -4288,6 +4307,7 @@ async def main():
     print_colored("          Admin-Only Web Control Center Online          ", Colors.CYAN)
     print_colored("========================================================", Colors.MAGENTA)
 
+    ensure_admin_auth_from_env()
     app = create_web_app()
     runner = aiohttp.web.AppRunner(app)
     await runner.setup()
