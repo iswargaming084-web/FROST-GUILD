@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+error.txt
+.env
+.venv/
+venv/
+data/
+*.db
+.termux_dashboard.pid
+termux_server.log
